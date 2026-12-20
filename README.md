@@ -35,7 +35,8 @@ changelog:                     # newest first
   - { version: 1.0.0, date: 2027-01-01, notes: ['First public release.'] }
 knownIssues: []
 license: Free for personal and commercial use. Don't resell it.
-docsUrl: https://...           # optional
+docs:                          # optional; site paths are files in public/
+  - { label: script guide (.md), href: /wireblock/wireblock-script-guide.md }
 sourceUrl: https://...         # optional
 supportUrl: https://...        # optional; leave out to use the contact email (mailto prefilled with name + version)
 ---

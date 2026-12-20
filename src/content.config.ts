@@ -37,7 +37,10 @@ const items = defineCollection({
         .default([]),
       knownIssues: z.array(z.string()).default([]),
       license: z.string().optional(), // e.g. "MIT", "Free for personal and commercial use"
-      docsUrl: z.string().url().optional(), // longer docs, if any
+      // Guides and docs: a full URL, or a site path for files in public/ (e.g. /wireblock/guide.md).
+      docs: z
+        .array(z.object({ label: z.string(), href: z.string().regex(/^(https:\/\/|\/)/) }))
+        .default([]),
       sourceUrl: z.string().url().optional(), // public repo, if any
       // Where bug reports go. Leave out to fall back to the site contact email.
       supportUrl: z.string().url().optional(),
