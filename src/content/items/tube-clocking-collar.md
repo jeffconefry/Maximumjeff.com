@@ -6,5 +6,6 @@ summary: Two-collar coupling for measuring rotation between bent tube ends. [Des
 specs: ['[material]', '[dimensions]', 'ships in [X] days']
 price: 25
 # buyUrl: https://buy.stripe.com/...
+draft: true
 order: 50
 ---

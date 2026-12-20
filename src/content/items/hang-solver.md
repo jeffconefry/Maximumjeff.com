@@ -6,5 +6,6 @@ summary: Cable suspension solver for hanging sculpture rigging. [One-line descri
 specs: ['Rhino 8', 'Grasshopper', 'CPython', '.gh + .py']
 price: 40
 # buyUrl: https://maximumjeff.lemonsqueezy.com/buy/...
+draft: true
 order: 20
 ---

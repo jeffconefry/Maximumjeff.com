@@ -22,6 +22,25 @@ const items = defineCollection({
       // Render or photo, stored in src/assets/items/.
       image: image().optional(),
       imageAlt: z.string().optional(),
+      // --- Support block (scripts). Everything below is optional; whatever is set shows under "details" on the card.
+      version: z.string().optional(), // e.g. "1.0.0"
+      released: z.coerce.date().optional(), // date of the current version
+      // What it needs to run, one line each: "Rhino 8 SR10+", "Windows or Mac", "no plugins".
+      requires: z.array(z.string()).default([]),
+      // Install steps, in order. Plain text; `backticks` render as code.
+      install: z.array(z.string()).default([]),
+      // Quick start: the first thing to try after installing.
+      usage: z.array(z.string()).default([]),
+      // Newest first.
+      changelog: z
+        .array(z.object({ version: z.string(), date: z.coerce.date(), notes: z.array(z.string()) }))
+        .default([]),
+      knownIssues: z.array(z.string()).default([]),
+      license: z.string().optional(), // e.g. "MIT", "Free for personal and commercial use"
+      docsUrl: z.string().url().optional(), // longer docs, if any
+      sourceUrl: z.string().url().optional(), // public repo, if any
+      // Where bug reports go. Leave out to fall back to the site contact email.
+      supportUrl: z.string().url().optional(),
       // Lower numbers show first.
       order: z.number().default(100),
       draft: z.boolean().default(false),

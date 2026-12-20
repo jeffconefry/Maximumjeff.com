@@ -24,8 +24,28 @@ image: ../../assets/items/knifeweld.jpg          # render or photo
 imageAlt: KnifeWeld output on a shell mesh
 order: 10                      # lower shows first
 draft: false                   # true hides it
+
+# Support block (scripts) — all optional; shows under "details · install · changelog · support"
+version: 1.0.0
+released: 2027-01-01
+requires: ['Rhino 8 SR10+', 'Windows or Mac', 'No other plugins']
+install: ['Download and unzip.', 'Drop `KnifeWeld.ghuser` onto the canvas.']   # `backticks` = code
+usage: ['First thing to try.']
+changelog:                     # newest first
+  - { version: 1.0.0, date: 2027-01-01, notes: ['First public release.'] }
+knownIssues: []
+license: Free for personal and commercial use. Don't resell it.
+docsUrl: https://...           # optional
+sourceUrl: https://...         # optional
+supportUrl: https://...        # optional; leave out to use the contact email (mailto prefilled with name + version)
 ---
 ```
+
+When you ship a new version: bump `version` and `released`, add a changelog entry at the top, upload the new zip
+under a new key (`wireblock-1.1.0.zip`) and point `file` at it. Old links keep working.
+
+`wireblock.md` is the first real item (still placeholders while it's finalized). The other five are examples set to
+`draft: true`.
 
 The button follows from that: free + `file` → **download**, paid + `buyUrl` → **buy**. Without the link it shows
 "coming soon" / "not for sale yet". The five files there now are examples with [bracketed] placeholders; replace them.
@@ -63,8 +83,11 @@ To do (needs your Cloudflare dashboard):
    unused and harmless.
 2. **Domain.** Worker → Settings → Domains & Routes → add `maximumjeff.com` (and `www`).
 3. **Launch.** Set the build variable `PUBLIC_SITE_INDEXABLE=true` and redeploy when you want search engines in.
-4. **Footer.** Fill in the ship time and contact email in `src/pages/index.astro`.
-5. **GitHub.** Settings → Code security: turn on Dependabot alerts.
+4. **Footer.** Fill in the ship time in `src/pages/index.astro` and the contact email in `src/site.ts`.
+5. **Tip jar.** Make a Stripe Payment Link with "customers choose what to pay" (or a Ko-fi page) and set it as the
+   build variable `PUBLIC_TIP_URL`. It shows in the header, the footer, and as "useful? leave a tip" under every free
+   download. Unset, it's hidden.
+6. **GitHub.** Settings → Code security: turn on Dependabot alerts.
 
 ## Commands
 

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { CONTACT_EMAIL, TIP_URL } from '../site';
 
 const CATEGORIES = [
   { id: 'rhino', label: 'rhino', eyebrow: 'RHINO' },
@@ -12,6 +13,19 @@ const CATEGORIES = [
 const items = (await getCollection('items', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
 );
+
+const day = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+// Plain text with `backticks` as code. Escapes everything else.
+const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const md = (t: string) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+const hasDetails = (d: (typeof items)[number]['data']) =>
+  Boolean(d.version || d.license || d.docsUrl || d.sourceUrl) ||
+  d.requires.length + d.install.length + d.usage.length + d.changelog.length + d.knownIssues.length > 0;
+
+const supportHref = (d: (typeof items)[number]['data']) =>
+  d.supportUrl ?? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${d.title}${d.version ? ` ${d.version}` : ''}: `)}`;
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
@@ -43,6 +57,7 @@ function action(d: (typeof items)[number]['data']) {
         </p>
       </div>
       <nav aria-label="Site">
+        {TIP_URL && <a href={TIP_URL} target="_blank" rel="noopener">tip jar</a>}
         <a href="#contact">contact</a>
       </nav>
     </header>
@@ -85,7 +100,9 @@ function action(d: (typeof items)[number]['data']) {
                 <div class="eyebrow">{eyebrow}</div>
                 <h2>{d.title}</h2>
                 <p>{d.summary}</p>
-                {d.specs.length > 0 && <div class="specs">{d.specs.join(' · ')}</div>}
+                {d.specs.length > 0 && (
+                  <div class="specs">{[...(d.version ? [`v${d.version}`] : []), ...d.specs].join(' · ')}</div>
+                )}
               </div>
               <div class="act">
                 <span class:list={['price', { free: d.price === undefined }]}>
@@ -104,7 +121,96 @@ function action(d: (typeof items)[number]['data']) {
                     {a.label}
                   </span>
                 )}
+                {d.price === undefined && a.href && TIP_URL && (
+                  <a class="tip" href={TIP_URL} target="_blank" rel="noopener">
+                    useful? leave a tip
+                  </a>
+                )}
               </div>
+              {hasDetails(d) && (
+                <details class="more">
+                  <summary>details · install · changelog · support</summary>
+                  <div class="more-grid">
+                    {(d.version || d.license) && (
+                      <dl class="facts">
+                        {d.version && (
+                          <>
+                            <dt>version</dt>
+                            <dd>
+                              {d.version}
+                              {d.released && <span class="dim"> · {day.format(d.released)}</span>}
+                            </dd>
+                          </>
+                        )}
+                        {d.license && (
+                          <>
+                            <dt>license</dt>
+                            <dd>{d.license}</dd>
+                          </>
+                        )}
+                      </dl>
+                    )}
+                    {d.requires.length > 0 && (
+                      <section>
+                        <h3>requires</h3>
+                        <ul>{d.requires.map((r) => <li set:html={md(r)} />)}</ul>
+                      </section>
+                    )}
+                    {d.install.length > 0 && (
+                      <section>
+                        <h3>install</h3>
+                        <ol>{d.install.map((r) => <li set:html={md(r)} />)}</ol>
+                      </section>
+                    )}
+                    {d.usage.length > 0 && (
+                      <section>
+                        <h3>quick start</h3>
+                        <ol>{d.usage.map((r) => <li set:html={md(r)} />)}</ol>
+                      </section>
+                    )}
+                    {d.knownIssues.length > 0 && (
+                      <section>
+                        <h3>known issues</h3>
+                        <ul>{d.knownIssues.map((r) => <li set:html={md(r)} />)}</ul>
+                      </section>
+                    )}
+                    {d.changelog.length > 0 && (
+                      <section>
+                        <h3>changelog</h3>
+                        {d.changelog.map((c) => (
+                          <div class="release">
+                            <div class="rel-head">
+                              {c.version} <span class="dim">· {day.format(c.date)}</span>
+                            </div>
+                            <ul>{c.notes.map((n) => <li set:html={md(n)} />)}</ul>
+                          </div>
+                        ))}
+                      </section>
+                    )}
+                    <section>
+                      <h3>support</h3>
+                      <ul class="links">
+                        <li>
+                          <a href={supportHref(d)} {...(d.supportUrl ? { target: '_blank', rel: 'noopener' } : {})}>
+                            report a bug / ask a question
+                          </a>
+                        </li>
+                        {d.docsUrl && (
+                          <li>
+                            <a href={d.docsUrl} target="_blank" rel="noopener">documentation</a>
+                          </li>
+                        )}
+                        {d.sourceUrl && (
+                          <li>
+                            <a href={d.sourceUrl} target="_blank" rel="noopener">source</a>
+                          </li>
+                        )}
+                      </ul>
+                      <p class="dim">Include your Rhino version and the version number above.</p>
+                    </section>
+                  </div>
+                </details>
+              )}
             </article>
           );
         })
@@ -113,7 +219,16 @@ function action(d: (typeof items)[number]['data']) {
 
     <footer id="contact" class="foot">
       <span>Prints ship in [X–Y] days. Paid scripts are delivered by email after checkout.</span>
-      <span>[your email]</span>
+      <span class="foot-links">
+        {
+          TIP_URL && (
+            <a href={TIP_URL} target="_blank" rel="noopener">
+              free stuff is tip-supported → tip jar
+            </a>
+          )
+        }
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </span>
     </footer>
   </div>
 </Base>
