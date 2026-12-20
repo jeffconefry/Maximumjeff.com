@@ -84,8 +84,8 @@ To do (needs your Cloudflare dashboard):
 2. **Domain.** Worker → Settings → Domains & Routes → add `maximumjeff.com` (and `www`).
 3. **Launch.** Set the build variable `PUBLIC_SITE_INDEXABLE=true` and redeploy when you want search engines in.
 4. **Footer.** Fill in the ship time in `src/pages/index.astro` and the contact email in `src/site.ts`.
-5. **Tip jar.** Make a Stripe Payment Link with "customers choose what to pay" (or a Ko-fi page) and set it as the
-   build variable `PUBLIC_TIP_URL`. It shows in the header, the footer, and as "useful? leave a tip" under every free
+5. **Tip jar.** Ko-fi (0% fee on one-off tips, paid into your own PayPal/Stripe). Sign up at ko-fi.com, connect
+   PayPal or Stripe, then set the page URL (`https://ko-fi.com/<name>`) as the build variable `PUBLIC_TIP_URL`. It shows in the header, the footer, and as "useful? leave a tip" under every free
    download. Unset, it's hidden.
 6. **GitHub.** Settings → Code security: turn on Dependabot alerts.
 
